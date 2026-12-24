@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Imposter – Partyspiel</title>
+  <meta name="description" content="Das schnelle Imposter-Partyspiel auf Deutsch – inspiriert von Splash. Mit über 500 Begriffen in normalen und Spicy-Kategorien, offline als Web App spielbar." />
+
+  <!-- PWA & Home-Screen Meta Tags (iOS + Android) -->
+  <meta name="theme-color" content="#2563EB" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Imposter" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== VIEW 1: SETUP / LOBBY ==================== -->
+    <section id="viewSetup" class="view is-active" aria-label="Spieleinstellungen">
+      <header class="topbar">
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="Imposter Icon" class="brand-mark" width="38" height="38" />
+          <div>
+            <h1 class="brand-title">Imposter</h1>
+            <p class="brand-sub" id="totalWordsLabel">532 Wörter · 14 Kategorien</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="btnOpenInstall" aria-label="Zum Home-Bildschirm hinzufügen" title="Zum Home-Bildschirm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="btnOpenRules" aria-label="Spielregeln öffnen" title="Regeln">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.8-2.4 2.2-2.4 3.8" />
+              <path d="M12 17h.01" />
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="btnToggleTheme" aria-label="Design wechseln" title="Hell / Dunkel">
+            <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+            </svg>
+            <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Spieler -->
+        <section class="card" aria-labelledby="playersHeading">
+          <div class="card-header">
+            <h2 class="card-title" id="playersHeading">Spieler</h2>
+            <span class="badge badge--primary" id="playerCountBadge">4 Spieler</span>
+          </div>
+          <div class="player-list" id="playerList"></div>
+          <button type="button" class="player-add-btn" id="btnAddPlayer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Spieler hinzufügen
+          </button>
+        </section>
+
+        <!-- Spieleinstellungen -->
+        <section class="card" aria-labelledby="settingsHeading">
+          <div class="card-header">
+            <h2 class="card-title" id="settingsHeading">Einstellungen</h2>
+          </div>
+          <div class="setting-list">
+            <div class="setting-row">
+              <div>
+                <span class="setting-label">Imposter-Anzahl</span>
+                <span class="setting-desc" id="imposterLimitHint">Mind. 1, max. 1</span>
+              </div>
+              <div class="stepper">
+                <button type="button" class="stepper-btn" id="btnImposterMinus" aria-label="Weniger Imposter">−</button>
+                <span class="stepper-value" id="imposterCountValue">1</span>
+                <button type="button" class="stepper-btn" id="btnImposterPlus" aria-label="Mehr Imposter">+</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <span class="setting-label">Zufällige Anzahl</span>
+                <span class="setting-desc">0 bis gewählte Anzahl Imposter</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleRandomImposters" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <span class="setting-label">Kategorie für Imposter</span>
+                <span class="setting-desc">Imposter sieht den Kategorienamen</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleImposterCategory" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <span class="setting-label">Imposter-Tipp</span>
+                <span class="setting-desc">Dezentes Hinweiswort auf der Karte</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleImposterHint" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="setting-row setting-row--stacked">
+              <div>
+                <span class="setting-label">Diskussions-Timer</span>
+                <span class="setting-desc">Optionaler Countdown mit Signalton</span>
+              </div>
+              <div class="timer-pills" id="timerPills" role="group" aria-label="Timer-Dauer">
+                <button type="button" class="pill-btn" data-timer="0">Aus</button>
+                <button type="button" class="pill-btn" data-timer="120">2 m</button>
+                <button type="button" class="pill-btn is-active" data-timer="180">3 m</button>
+                <button type="button" class="pill-btn" data-timer="300">5 m</button>
+                <button type="button" class="pill-btn" data-timer="480">8 m</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kategorien -->
+        <section class="card" aria-labelledby="categoriesHeading">
+          <div class="card-header">
+            <h2 class="card-title" id="categoriesHeading">Kategorien</h2>
+            <span class="badge" id="selectedCatBadge">0 gewählt</span>
+          </div>
+
+          <div class="pill-row" role="group" aria-label="Kategorie-Schnellauswahl">
+            <button type="button" class="pill-btn" id="btnSelectNormal">Alle Normalen</button>
+            <button type="button" class="pill-btn" id="btnSelectAll">Alle inkl. Spicy</button>
+            <button type="button" class="pill-btn pill-btn--spicy" id="btnSelectSpicy">🌶️ Nur Spicy</button>
+          </div>
+
+          <div class="category-group-label">Normal</div>
+          <div class="category-grid" id="normalCategoryGrid"></div>
+
+          <div class="category-group-label">🌶️ Spicy &amp; 18+</div>
+          <div class="category-grid" id="spicyCategoryGrid"></div>
+
+          <div id="customCategorySection" hidden>
+            <div class="category-group-label">✨ Eigene Liste</div>
+            <div class="category-grid" id="customCategoryGrid"></div>
+          </div>
+
+          <button type="button" class="category-custom-btn" id="btnOpenCustomWords">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            Eigene Wörter verwalten (<span id="customWordsCount">0</span>)
+          </button>
+        </section>
+      </main>
+
+      <div class="sticky-cta">
+        <p class="selection-hint" id="startHint">Wähle mindestens eine Kategorie</p>
+        <button type="button" class="btn btn--primary" id="btnStartGame">
+          Spiel starten
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PASS & REVEAL ==================== -->
+    <section id="viewReveal" class="view" aria-label="Rolle aufdecken">
+      <header class="screen-header">
+        <button type="button" class="icon-btn" id="btnQuitFromReveal" aria-label="Zurück zur Lobby">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <span class="badge badge--primary" id="revealProgressBadge">Spieler 1 von 4</span>
+        <span style="width: 44px;" aria-hidden="true"></span>
+      </header>
+
+      <main class="content content--centered">
+        <div class="progress-wrap">
+          <p class="pass-subtitle">Gib das Handy an</p>
+          <h2 class="pass-title" id="revealPlayerName">Spieler 1</h2>
+        </div>
+
+        <div class="reveal-stage">
+          <div class="reveal-card" id="revealCard" role="button" tabindex="0" aria-label="Gedrückt halten zum Aufdecken der Rolle">
+            <div class="reveal-face reveal-face--front">
+              <div class="reveal-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </div>
+              <p class="reveal-front-title">Gedrückt halten</p>
+              <p class="reveal-front-sub">Lass los, um deine Rolle sofort wieder zu verstecken.</p>
+            </div>
+
+            <div class="reveal-face reveal-face--back" id="revealCardBack">
+              <span class="reveal-role-label" id="revealRoleLabel">Geheimwort</span>
+              <p class="reveal-word" id="revealWordText">—</p>
+              <span class="reveal-category-pill" id="revealCategoryPill">Kategorie</span>
+              <div class="reveal-hint-box" id="revealHintBox" hidden>Tipp: —</div>
+              <p class="reveal-note" id="revealRoleNote">Loslassen zum Verstecken</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="reveal-instruction" id="revealInstruction">Erst kurz aufdecken, dann weitergeben.</p>
+          <button type="button" class="btn btn--primary" id="btnNextPlayer" disabled>
+            Weiter
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 3: DISCUSSION ==================== -->
+    <section id="viewDiscussion" class="view" aria-label="Diskussionsrunde">
+      <header class="screen-header">
+        <button type="button" class="icon-btn" id="btnQuitFromDiscussion" aria-label="Zurück zur Lobby">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <span class="badge badge--emerald">Runde läuft</span>
+        <button type="button" class="icon-btn" id="btnToggleMute" aria-label="Ton umschalten" title="Ton">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M19 5a9 9 0 0 1 0 14" />
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+            <path d="m22 9-6 6M16 9l6 6" />
+          </svg>
+        </button>
+      </header>
+
+      <main class="content content--centered">
+        <div class="stack" style="gap: 14px;">
+          <div class="starter-card">
+            <span class="starter-label">Startspieler</span>
+            <h2 class="starter-name" id="starterPlayerName">Alex</h2>
+            <p class="starter-desc">sagt als Erstes ein Hinweiswort – dann geht es im Uhrzeigersinn weiter.</p>
+            <div class="starter-actions">
+              <button type="button" class="chip-action" id="btnRerollStarter">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.6-6.4L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+                Neu auslosen
+              </button>
+            </div>
+          </div>
+
+          <div class="info-strip">
+            <span class="badge" id="discussionCategoryBadge">🌍 Orte &amp; Reisen</span>
+            <span class="badge badge--spicy" id="discussionImposterBadge">1 Imposter</span>
+          </div>
+
+          <div class="timer-card" id="timerCard">
+            <span class="setting-desc">Verbleibende Zeit</span>
+            <div class="timer-display" id="timerDisplay">03:00</div>
+            <div class="timer-bar-bg">
+              <div class="timer-bar-fill" id="timerBarFill"></div>
+            </div>
+            <div class="timer-controls">
+              <button type="button" class="timer-btn timer-btn--main" id="btnTimerToggle">Pause</button>
+              <button type="button" class="timer-btn" id="btnTimerPlus30">+30 Sek</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <button type="button" class="btn btn--primary" id="btnGoToVote">Abstimmen</button>
+          <button type="button" class="btn btn--secondary" id="btnRevealDirectly">Direkt auflösen</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 4: VOTING ==================== -->
+    <section id="viewVote" class="view" aria-label="Abstimmung">
+      <header class="screen-header">
+        <button type="button" class="icon-btn" id="btnBackToDiscussion" aria-label="Zurück zur Diskussion">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <span class="badge badge--amber">Abstimmung</span>
+        <span style="width: 44px;" aria-hidden="true"></span>
+      </header>
+
+      <main class="content content--centered">
+        <div class="stack" style="gap: 14px;">
+          <div class="text-center">
+            <h2 class="pass-title" style="margin-top: 4px;">Wer ist der Imposter?</h2>
+            <p class="pass-subtitle">Tippt auf die verdächtigte Person.</p>
+          </div>
+
+          <div class="vote-feedback" id="voteFeedback" hidden></div>
+          <div class="vote-grid" id="voteGrid"></div>
+        </div>
+
+        <div class="stack">
+          <button type="button" class="btn btn--spicy" id="btnConfirmVote" disabled>
+            Rauswählen
+          </button>
+          <button type="button" class="btn btn--secondary" id="btnRevealFromVote">
+            Alle auflösen
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 5: ROUND SUMMARY ==================== -->
+    <section id="viewSummary" class="view" aria-label="Auflösung">
+      <header class="screen-header">
+        <span style="width: 44px;" aria-hidden="true"></span>
+        <span class="badge badge--primary">Auflösung</span>
+        <span style="width: 44px;" aria-hidden="true"></span>
+      </header>
+
+      <main class="content content--centered">
+        <div class="stack" style="gap: 14px;">
+          <div class="summary-hero">
+            <span class="setting-desc">Das gesuchte Wort war</span>
+            <h2 class="summary-word" id="summaryWord">—</h2>
+            <div class="info-strip" style="margin-top: 8px;">
+              <span class="badge" id="summaryCategoryBadge">Kategorie</span>
+              <span class="badge badge--amber" id="summaryHintBadge">Tipp: —</span>
+            </div>
+
+            <div class="summary-imposters">
+              <span class="setting-desc" id="summaryImposterTitle">Der Imposter war</span>
+              <div class="imposter-chips" id="summaryImposterChips"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header" style="margin-bottom: 8px;">
+              <h3 class="card-title">Punktestand dieser Session</h3>
+              <button type="button" class="chip-action" id="btnResetScores" style="height: 30px; font-size: 0.75rem;">Reset</button>
+            </div>
+            <div class="score-row">
+              <div class="score-box">
+                <div class="score-num" id="scoreCrewValue">0</div>
+                <div class="score-label">Crew</div>
+              </div>
+              <div class="score-box">
+                <div class="score-num" id="scoreImposterValue">0</div>
+                <div class="score-label">Imposter</div>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top: 10px;">
+              <button type="button" class="chip-action" id="btnCrewWon" style="justify-content: center; height: 42px; background: var(--emerald-soft); color: var(--emerald); font-weight: 700;">
+                +1 Crew gewinnt
+              </button>
+              <button type="button" class="chip-action" id="btnImposterWon" style="justify-content: center; height: 42px; background: var(--spicy-soft); color: var(--spicy); font-weight: 700;">
+                +1 Imposter gewinnt
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <button type="button" class="btn btn--primary" id="btnNextRound">Nächste Runde</button>
+          <button type="button" class="btn btn--secondary" id="btnBackToSetup">Einstellungen</button>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL: SPIELREGELN ==================== -->
+  <div class="modal-backdrop" id="modalRules" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="rulesModalTitle">So wird gespielt</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalRules" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <ol class="rules-list">
+        <li class="rules-item">
+          <span class="rules-step">1</span>
+          <div><strong>Handy herumgeben:</strong> Alle halten die Karte gedrückt. Die Crew sieht dasselbe Geheimwort – der Imposter nicht (optional mit Kategorie &amp; kleinem Tipp).</div>
+        </li>
+        <li class="rules-item">
+          <span class="rules-step">2</span>
+          <div><strong>Hinweise geben:</strong> Reihum sagt jeder ein einzelnes passendes Wort. Nicht zu offensichtlich, sonst errät es der Imposter!</div>
+        </li>
+        <li class="rules-item">
+          <span class="rules-step">3</span>
+          <div><strong>Bluffen &amp; Diskutieren:</strong> Der Imposter versucht, unauffällig mitzuspielen und das Geheimwort herauszuhören.</div>
+        </li>
+        <li class="rules-item">
+          <span class="rules-step">4</span>
+          <div><strong>Abstimmen:</strong> Findet ihr den Imposter? Wenn der Imposter das Wort errät oder unentdeckt bleibt, gewinnt er!</div>
+        </li>
+      </ol>
+      <button type="button" class="btn btn--primary" data-close-modal="modalRules">Alles klar</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EIGENE WÖRTER ==================== -->
+  <div class="modal-backdrop" id="modalCustomWords" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="customModalTitle">Eigene Wörter</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalCustomWords" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="setting-desc" style="margin: 0;">Perfekt für Insider in eurer Freundesgruppe. Alles bleibt lokal auf deinem Gerät gespeichert.</p>
+
+      <form class="custom-word-form" id="customWordForm">
+        <div class="custom-word-inputs">
+          <input type="text" class="player-input" id="customWordInput" placeholder="Begriff (z. B. Kino)" maxlength="40" required />
+          <input type="text" class="player-input" id="customHintInput" placeholder="Tipp (optional)" maxlength="24" />
+        </div>
+        <button type="submit" class="btn btn--primary" style="height: 48px;">Hinzufügen</button>
+      </form>
+
+      <div class="custom-word-list" id="customWordList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HOME-BILDSCHIRM / INSTALL ==================== -->
+  <div class="modal-backdrop" id="modalInstall" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="installModalTitle">Zum Home-Bildschirm</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalInstall" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="setting-desc" style="margin: 0;">Speichere Imposter wie eine echte App – läuft im Vollbild und sogar komplett offline.</p>
+
+      <button type="button" class="btn btn--primary" id="btnNativeInstall" hidden>
+        Jetzt als App installieren
+      </button>
+
+      <div class="install-steps" id="iosInstallSteps">
+        <div class="install-step">
+          <span class="install-step-num">1</span>
+          <div>Tippe unten in <strong>Safari</strong> auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben).</div>
+        </div>
+        <div class="install-step">
+          <span class="install-step-num">2</span>
+          <div>Scrolle nach unten und wähle <strong>„Zum Home-Bildschirm“</strong> und dann <strong>„Hinzufügen“</strong>.</div>
+        </div>
+      </div>
+
+      <p class="setting-desc text-center" style="margin: 0;">Unter Android / Chrome: Menü (⋮) → „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>
+      <button type="button" class="btn btn--secondary" data-close-modal="modalInstall">Fertig</button>
+    </div>
+  </div>
+
+  <script src="./data/words.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
